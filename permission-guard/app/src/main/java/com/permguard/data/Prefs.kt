@@ -18,7 +18,7 @@ object Prefs {
 
     /** true = give permissions back when the app is opened; false = keep them off, app must ask again. */
     var restoreOnOpen: Boolean
-        get() = sp.getBoolean("restore_on_open", true)
+        get() = sp.getBoolean("restore_on_open", false)
         set(v) = sp.edit { putBoolean("restore_on_open", v) }
 
     /** How long after leaving an app before its permissions are turned off. */

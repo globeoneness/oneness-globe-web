@@ -138,7 +138,7 @@ fun HomeScreen(onOpenApp: (String) -> Unit, onSettings: () -> Unit, onLog: () ->
                                 Text(
                                     "Turn off permissions ${Prefs.graceSeconds}s after I leave an app" +
                                         if (Prefs.restoreOnOpen) ", give them back when I open it"
-                                        else ", the app must ask again",
+                                        else ". Apps ask me again every time I use them",
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                             }

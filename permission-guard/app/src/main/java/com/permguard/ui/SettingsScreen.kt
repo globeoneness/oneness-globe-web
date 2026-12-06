@@ -47,13 +47,14 @@ fun SettingsScreen(onBack: () -> Unit) {
     }) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)) {
             Section("When I open a locked app")
-            Choice(restore, "Give its permissions back automatically",
-                "Most convenient. The app may need a moment or a restart to notice.") {
-                restore = true; Prefs.restoreOnOpen = true
-            }
-            Choice(!restore, "Keep them off: the app must ask me again",
-                "Most private. You'll see Android's permission prompt (tip: pick \"Only this time\").") {
+            Choice(!restore, "Ask me every time (recommended)",
+                "Permissions stay off. When the app needs one, Android asks you and you tap Allow. " +
+                    "They're turned off again after you leave the app.") {
                 restore = false; Prefs.restoreOnOpen = false
+            }
+            Choice(restore, "Give its permissions back automatically",
+                "No prompts. The app may need a moment or a restart to notice.") {
+                restore = true; Prefs.restoreOnOpen = true
             }
 
             HorizontalDivider(Modifier.padding(vertical = 12.dp))

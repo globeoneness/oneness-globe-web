@@ -92,6 +92,9 @@ object AppRepository {
     fun grantedSensitive(ctx: Context, pkg: String): Set<String> =
         packageInfo(ctx, pkg)?.let { requestedAndGranted(it).second } ?: emptySet()
 
+    fun requestedSensitive(ctx: Context, pkg: String): List<String> =
+        packageInfo(ctx, pkg)?.let { requestedAndGranted(it).first } ?: emptyList()
+
     fun label(ctx: Context, pkg: String): String = runCatching {
         val pm = ctx.packageManager
         pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString()

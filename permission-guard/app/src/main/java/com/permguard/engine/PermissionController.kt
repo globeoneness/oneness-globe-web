@@ -27,6 +27,15 @@ object PermissionController {
     private fun grant(pkg: String, perm: String) =
         ShizukuManager.exec("cmd", "package", "grant", "--user", userId(), pkg, perm).ok
 
+    /**
+     * Clears "user-set" / "user-fixed" so Android shows the permission prompt again next time,
+     * even if you tapped "Don't allow" before (Android stops asking after two denials otherwise).
+     */
+    private fun allowAskAgain(pkg: String, perm: String) =
+        ShizukuManager.exec(
+            "cmd", "package", "clear-permission-flags", "--user", userId(), pkg, perm, "user-set", "user-fixed"
+        ).ok
+
     private fun names(perms: Collection<String>) =
         perms.mapNotNull { SensitivePermissions.groupOf(it)?.label }.distinct().joinToString(", ")
 
@@ -37,8 +46,11 @@ object PermissionController {
         val targets = AppRepository.grantedSensitive(ctx, pkg)
             .filter(SensitivePermissions::autoLockable)
             .sortedBy { if (SensitivePermissions.isBackground(it)) 0 else 1 } // background first
-        if (targets.isEmpty()) return 0
         val done = targets.filter { revoke(pkg, it) }.toSet()
+        // Make sure the app can ask again for everything that is now off.
+        AppRepository.requestedSensitive(ctx, pkg)
+            .filter { SensitivePermissions.autoLockable(it) && (it in done || it !in targets) }
+            .forEach { allowAskAgain(pkg, it) }
         if (done.isNotEmpty()) {
             Prefs.setRevoked(pkg, Prefs.revoked(pkg) + done)
             EventLog.add("🔒 ${AppRepository.label(ctx, pkg)}: turned off ${names(done)} ($reason)")

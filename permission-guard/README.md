@@ -30,9 +30,10 @@ That is what lets it change other apps' permissions without root.
 - **App details**: manual on/off switches for each permission, plus *Lock now* and *Restore*.
 - **Auto-lock**: a background service watches which app is on screen. When you leave a guarded app,
   it waits for the grace period (default 30 s), then revokes that app's sensitive permissions.
-  When you reopen the app, depending on Settings, it either:
-  - gives back exactly what it removed, or
-  - leaves them off so the app has to ask you again.
+  **Default: ask every time.** Permissions stay off, and when you use the app again Android shows
+  its normal prompt (Allow / Only this time / Don't allow). Guard also clears Android's
+  "don't ask again" state, so apps can always ask. In Settings you can switch to
+  "give them back automatically" instead.
 - **Lock all now / Restore all** buttons.
 - **Settings**: choose which permission groups get auto-locked, the wait time, and whether to lock on screen-off.
 - **Activity log** of every change. It stays on the phone; the app has no internet permission.
