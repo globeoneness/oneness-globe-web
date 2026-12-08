@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OG_VERSION', '2.0.3' );
+define( 'OG_VERSION', '2.0.4' );
 define( 'OG_WHATSAPP_DEFAULT', '8801339562576' );
 
 require_once get_template_directory() . '/inc/product-data.php';
@@ -93,6 +93,41 @@ add_filter(
 		}
 		return $query_vars;
 	}
+);
+
+// A product request carries only the og_product variable, so WordPress would otherwise treat it
+// as the homepage (is_home) and may send the visitor back to the plain homepage address.
+add_action(
+	'parse_query',
+	function ( $query ) {
+		if ( $query->is_main_query() && '' !== (string) $query->get( 'og_product' ) ) {
+			$query->is_home     = false;
+			$query->is_404      = false;
+			$query->is_singular = true;
+		}
+	}
+);
+
+add_filter(
+	'redirect_canonical',
+	function ( $redirect_url ) {
+		return '' !== (string) get_query_var( 'og_product' ) ? false : $redirect_url;
+	}
+);
+
+// Product pages are built from theme data, so skip the main posts query for them.
+add_filter(
+	'posts_pre_query',
+	function ( $posts, $query ) {
+		if ( $query->is_main_query() && '' !== (string) $query->get( 'og_product' ) ) {
+			$query->found_posts   = 0;
+			$query->max_num_pages = 0;
+			return array();
+		}
+		return $posts;
+	},
+	10,
+	2
 );
 
 add_filter(
