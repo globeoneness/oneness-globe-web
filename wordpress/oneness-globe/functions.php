@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OG_VERSION', '2.0.4' );
+define( 'OG_VERSION', '2.0.5' );
 define( 'OG_WHATSAPP_DEFAULT', '8801339562576' );
 
 require_once get_template_directory() . '/inc/product-data.php';
@@ -106,6 +106,22 @@ add_action(
 			$query->is_singular = true;
 		}
 	}
+);
+
+// A known product page is a real page: stop WordPress marking it "404 not found"
+// (it finds no blog posts for the request, because product pages are built from theme data).
+add_filter(
+	'pre_handle_404',
+	function ( $preempt, $query ) {
+		$slug = (string) $query->get( 'og_product' );
+		if ( '' !== $slug && isset( og_get_products()[ $slug ] ) ) {
+			status_header( 200 );
+			return true;
+		}
+		return $preempt;
+	},
+	10,
+	2
 );
 
 add_filter(
